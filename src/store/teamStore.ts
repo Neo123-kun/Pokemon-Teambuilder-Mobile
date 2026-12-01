@@ -11,8 +11,11 @@ export type Team = {
 
 type TeamState = {
   teams: Team[];
-  createTeam: () => string; // returns the new team's id
+  createTeam: () => string;
   deleteTeam: (id: string) => void;
+  renameTeam: (id: string, name: string) => void;
+  addPokemon: (teamId: string, pokemonId: number) => void;
+  removePokemon: (teamId: string, index: number) => void;
 };
 
 export const useTeamStore = create<TeamState>()(
@@ -29,6 +32,30 @@ export const useTeamStore = create<TeamState>()(
       },
       deleteTeam: (id) =>
         set((s) => ({ teams: s.teams.filter((t) => t.id !== id) })),
+      renameTeam: (id, name) =>
+        set((s) => ({
+          teams: s.teams.map((t) =>
+            t.id === id ? { ...t, name: name.trim() || t.name } : t
+          ),
+        })),
+      addPokemon: (teamId, pokemonId) =>
+        set((s) => ({
+          teams: s.teams.map((t) =>
+            t.id === teamId &&
+            t.pokemon.length < 6 &&
+            !t.pokemon.includes(pokemonId)
+              ? { ...t, pokemon: [...t.pokemon, pokemonId] }
+              : t
+          ),
+        })),
+      removePokemon: (teamId, index) =>
+        set((s) => ({
+          teams: s.teams.map((t) =>
+            t.id === teamId
+              ? { ...t, pokemon: t.pokemon.filter((_, i) => i !== index) }
+              : t
+          ),
+        })),
     }),
     { name: 'teams', storage: createJSONStorage(() => AsyncStorage) }
   )
