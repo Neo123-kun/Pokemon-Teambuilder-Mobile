@@ -51,13 +51,11 @@ export const FILTER_SECTIONS: Section[] = [
       { value: 'mythical', label: 'Mythical' },
     ],
   },
-  {
+    {
     key: 'form',
     title: 'Form / Variant',
     options: [
       { value: 'base', label: 'Base' },
-      { value: 'mega', label: 'Mega' },
-      { value: 'gmax', label: 'Gigantamax' },
       { value: 'regional', label: 'Regional' },
       { value: 'other', label: 'Other' },
     ],

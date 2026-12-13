@@ -9,9 +9,11 @@ export const colors = {
   danger: '#E53935',
   success: '#43A047',
   weakBg: '#E5393566', resistBg: '#43A04755', immuneBg: '#9AA3B833',
+  badBg: '#E5393566',
+  goodBg: '#43A04755',
+  noneBg: '#9AA3B833',
 };
 
-// Pokémon type colors, used by TypeBadge
 export const typeColors = {
   normal: '#A8A77A', fire: '#EE8130', water: '#6390F0', electric: '#F7D02C',
   grass: '#7AC74C', ice: '#96D9D6', fighting: '#C22E28', poison: '#A33EA1',

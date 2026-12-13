@@ -12,11 +12,18 @@ export const countActive = (f: Filters) =>
   Object.values(f).reduce((n, v) => n + v.length, 0);
 
 // Within one category the choices are OR'd; across categories they are AND'd
-export function applyFilters(list: PokemonEntry[], query: string, f: Filters) {
+export function applyFilters(
+  list: PokemonEntry[],
+  query: string,
+  f: Filters
+): PokemonEntry[] {
   const q = query.trim().toLowerCase();
 
   return list.filter((p) => {
-    // Variants appear only when a Form filter is set or the user is searching
+    // Transformations are reached from the Pokémon editor, never the picker
+    if (p.form === 'transform') return false;
+
+    // Other variants appear only when a Form filter is set or the user is searching
     if (f.form.length === 0 && !q && p.form !== 'base') return false;
     if (f.form.length > 0 && !f.form.includes(p.form)) return false;
 

@@ -4,13 +4,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import EffectivenessTable from '../../components/EffectivenessTable/EffectivenessTable';
+import CoverageMatrix from '../../components/CoverageMatrix/CoverageMatrix';
 import PokemonPicker from '../../components/PokemonPicker/PokemonPicker';
 import PokemonSummaryCard from '../../components/PokemonSummaryCard/PokemonSummaryCard';
 import { getPokemon } from '../../data/pokemon';
 import { spriteUrl } from '../../services/pokeapi';
 import { useTeamStore } from '../../store/teamStore';
 import { colors } from '../../theme';
+import type { Member } from '../../utils/coverage';
 import { formatName } from '../../utils/format';
 import { styles } from './Team_design';
 
@@ -23,6 +24,8 @@ export default function Team() {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  
 
   if (!team) {
     return (
@@ -43,8 +46,12 @@ const nameOf = (pid: number) => {
 };
 
 const slots = Array.from({ length: 6 }, (_, i) => team.pokemon[i]);
-const slotTypes = slots.map((pid) => (pid ? getPokemon(pid)?.types : undefined));
-  return (
+const members: Member[] = slots.flatMap((pid) => {
+  const types = pid ? getPokemon(pid)?.types : undefined;
+  return pid && types && types.length > 0 ? [{ pokemonId: pid, types }] : [];
+});
+
+return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         {/* Header */}
@@ -102,10 +109,10 @@ const slotTypes = slots.map((pid) => (pid ? getPokemon(pid)?.types : undefined))
           ))
         )}
 
-        {/* Effectiveness */}
-        <Text style={styles.sectionTitle}>Effectiveness</Text>
-        <EffectivenessTable slots={slots} types={slotTypes} />
-      </ScrollView>
+        {/* Coverage */}
+        <Text style={styles.sectionTitle}>Coverage</Text>
+        <CoverageMatrix members={members} />
+        </ScrollView>
 
       <PokemonPicker
         visible={pickerOpen}

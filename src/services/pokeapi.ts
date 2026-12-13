@@ -1,5 +1,5 @@
 const BASE = 'https://pokeapi.co/api/v2';
-const POKEMON_COUNT = 1025; // base species only; forms have IDs above 10000
+const POKEMON_COUNT = 1025;
 
 export type PokemonListItem = { id: number; name: string };
 

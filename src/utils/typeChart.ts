@@ -65,3 +65,9 @@ export function analyzeTeam(team: string[][]) {
 
   return { defense, covered, uncovered };
 }
+
+export function getBestStabMultiplier(attackerTypes: string[], defender: PokemonType): number {
+  return Math.max(
+    ...attackerTypes.map((t) => getMultiplier(t as PokemonType, [defender]))
+  );
+}
