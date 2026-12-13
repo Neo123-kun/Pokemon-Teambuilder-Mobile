@@ -25,3 +25,6 @@ export async function fetchPokemonTypes(id: number): Promise<string[]> {
     .sort((a: any, b: any) => a.slot - b.slot)
     .map((t: any) => t.type.name);
 }
+
+export const artworkUrl = (id: number) =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;

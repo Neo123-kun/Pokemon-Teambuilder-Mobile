@@ -8,6 +8,7 @@ export const colors = {
   border: '#2A3048',
   danger: '#E53935',
   success: '#43A047',
+  weakBg: '#E5393566', resistBg: '#43A04755', immuneBg: '#9AA3B833',
 };
 
 // Pokémon type colors, used by TypeBadge

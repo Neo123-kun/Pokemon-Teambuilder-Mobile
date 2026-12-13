@@ -16,7 +16,7 @@ export function usePokemonTypes(ids: number[]) {
   );
 
   return {
-    types: results.map((r) => r.data).filter((t): t is string[] => !!t),
+    types: results.map((r) => r.data) as (string[] | undefined)[],
     isLoading: results.some((r) => r.isLoading),
     hasError: results.some((r) => r.isError),
   };
