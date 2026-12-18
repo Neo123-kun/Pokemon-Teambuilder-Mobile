@@ -12,6 +12,12 @@ export const colors = {
   badBg: '#E5393566',
   goodBg: '#43A04755',
   noneBg: '#9AA3B833',
+  stellar: '#40B5A5',
+  genderMale: '#42A5F5',
+  genderFemale: '#F06292',
+  physical: '#E57C3A',
+  special: '#5C7CFA',
+  status: '#8E96AD',
 };
 
 export const typeColors = {

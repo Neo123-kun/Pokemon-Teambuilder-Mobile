@@ -11,6 +11,7 @@ import { getPokemon } from '../../data/pokemon';
 import { spriteUrl } from '../../services/pokeapi';
 import { useTeamStore } from '../../store/teamStore';
 import { colors } from '../../theme';
+import { effectiveId } from '../../utils/build';
 import type { Member } from '../../utils/coverage';
 import { formatName } from '../../utils/format';
 import { styles } from './Team_design';
@@ -25,8 +26,6 @@ export default function Team() {
 
   const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  
-
   if (!team) {
     return (
       <SafeAreaView style={styles.container}>
@@ -40,18 +39,25 @@ export default function Team() {
     );
   }
 
-const nameOf = (pid: number) => {
-  const entry = getPokemon(pid);
-  return entry ? formatName(entry.name) : `#${pid}`;
-};
+  const nameOf = (pid: number) => {
+    const entry = getPokemon(pid);
+    return entry ? formatName(entry.name) : `#${pid}`;
+  };
 
-const slots = Array.from({ length: 6 }, (_, i) => team.pokemon[i]);
-const members: Member[] = slots.flatMap((pid) => {
-  const types = pid ? getPokemon(pid)?.types : undefined;
-  return pid && types && types.length > 0 ? [{ pokemonId: pid, types }] : [];
-});
+  // Each slot holds a full build, or undefined when empty
+  const slots = Array.from({ length: 6 }, (_, i) => team.pokemon[i]);
 
-return (
+  const members: Member[] = slots.flatMap((build) => {
+    if (!build) return [];
+    const pid = effectiveId(build);
+    const types = getPokemon(pid)?.types;
+    return types && types.length > 0 ? [{ pokemonId: pid, types }] : [];
+  });
+
+  const openEditor = (index: number) =>
+    router.push({ pathname: '/edit', params: { teamId: team.id, slot: String(index) } });
+
+  return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         {/* Header */}
@@ -70,11 +76,16 @@ return (
 
         {/* 6 slots */}
         <View style={styles.grid}>
-          {slots.map((pid, index) =>
-            pid ? (
-              <View key={index} style={styles.slot}>
-                <Image source={{ uri: spriteUrl(pid) }} style={styles.slotSprite} />
-                <Text style={styles.slotName} numberOfLines={1}>{nameOf(pid)}</Text>
+          {slots.map((build, index) =>
+            build ? (
+              <Pressable key={index} style={styles.slot} onPress={() => openEditor(index)}>
+                <Image
+                  source={{ uri: spriteUrl(effectiveId(build)) }}
+                  style={styles.slotSprite}
+                />
+                <Text style={styles.slotName} numberOfLines={1}>
+                  {nameOf(effectiveId(build))}
+                </Text>
                 <Pressable
                   style={styles.removeBadge}
                   onPress={() => removePokemon(team.id, index)}
@@ -82,7 +93,7 @@ return (
                 >
                   <Ionicons name="close" size={14} color={colors.textPrimary} />
                 </Pressable>
-              </View>
+              </Pressable>
             ) : (
               <Pressable
                 key={index}
@@ -94,17 +105,19 @@ return (
             )
           )}
         </View>
+        <Text style={styles.hint}>Tap a slot to add a Pokémon, or tap a Pokémon to edit it.</Text>
+
         {/* Summary */}
         <Text style={styles.sectionTitle}>Summary</Text>
         {team.pokemon.length === 0 ? (
           <Text style={styles.emptyText}>Add a Pokémon to see its summary.</Text>
         ) : (
-          team.pokemon.map((pid, i) => (
+          team.pokemon.map((build, i) => (
             <PokemonSummaryCard
-              key={`${pid}-${i}`}
-              pokemonId={pid}
-              name={nameOf(pid)}
-              types={getPokemon(pid)?.types}
+              key={`${build.pokemonId}-${i}`}
+              pokemonId={effectiveId(build)}
+              name={nameOf(effectiveId(build))}
+              types={getPokemon(effectiveId(build))?.types}
             />
           ))
         )}
@@ -112,11 +125,11 @@ return (
         {/* Coverage */}
         <Text style={styles.sectionTitle}>Coverage</Text>
         <CoverageMatrix members={members} />
-        </ScrollView>
+      </ScrollView>
 
       <PokemonPicker
         visible={pickerOpen}
-        takenIds={team.pokemon}
+        takenIds={team.pokemon.map((b) => b.pokemonId)}
         onClose={() => setPickerOpen(false)}
         onSelect={(pid) => {
           addPokemon(team.id, pid);

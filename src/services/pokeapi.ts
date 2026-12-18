@@ -28,3 +28,10 @@ export async function fetchPokemonTypes(id: number): Promise<string[]> {
 
 export const artworkUrl = (id: number) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+export async function fetchLearnableMoves(id: number): Promise<string[]> {
+  const res = await fetch(`${BASE}/pokemon/${id}`);
+  if (!res.ok) throw new Error(`PokéAPI error: ${res.status}`);
+  const data = await res.json();
+  return data.moves.map((m: { move: { name: string } }) => m.move.name);
+}

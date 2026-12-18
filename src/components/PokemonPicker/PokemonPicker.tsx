@@ -126,7 +126,6 @@ export default function PokemonPicker({ visible, takenIds, onSelect, onClose }: 
             <Text style={styles.countText}>{results.length} Pokémon</Text>
 
             <FlatList
-              // FlatList needs a new key when numColumns changes
               key={isGrid ? 'grid' : 'list'}
               data={results}
               keyExtractor={(p) => String(p.id)}

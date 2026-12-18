@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
+import { spriteUrl } from '../../services/pokeapi';
 import type { Team } from '../../store/teamStore';
 import { colors } from '../../theme';
+import { effectiveId } from '../../utils/build';
 import { styles } from './TeamCard_design';
-
-const spriteUrl = (id: number) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 
 type Props = {
   team: Team;
@@ -30,9 +29,9 @@ export default function TeamCard({ team, onPress, onDelete }: Props) {
       </View>
 
       <View style={styles.spriteRow}>
-        {slots.map((id, i) =>
-          id ? (
-            <Image key={i} source={{ uri: spriteUrl(id) }} style={styles.sprite} />
+        {slots.map((build, i) =>
+          build ? (
+            <Image key={i} source={{ uri: spriteUrl(effectiveId(build)) }} style={styles.sprite} />
           ) : (
             <View key={i} style={styles.emptySlot} />
           )

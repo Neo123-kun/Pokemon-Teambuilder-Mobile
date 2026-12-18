@@ -1,21 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { createBuild, normalizeBuild, type PokemonBuild } from '../utils/build';
 
 export type Team = {
   id: string;
   name: string;
-  pokemon: number[]; // Pokédex IDs, max 6
+  pokemon: PokemonBuild[]; // max 6
   createdAt: number;
 };
 
 type TeamState = {
   teams: Team[];
-  createTeam: () => string;
+  createTeam: () => string; // returns the new team's id
   deleteTeam: (id: string) => void;
   renameTeam: (id: string, name: string) => void;
   addPokemon: (teamId: string, pokemonId: number) => void;
   removePokemon: (teamId: string, index: number) => void;
+  updateBuild: (teamId: string, index: number, patch: Partial<PokemonBuild>) => void;
 };
 
 export const useTeamStore = create<TeamState>()(
@@ -43,8 +45,8 @@ export const useTeamStore = create<TeamState>()(
           teams: s.teams.map((t) =>
             t.id === teamId &&
             t.pokemon.length < 6 &&
-            !t.pokemon.includes(pokemonId)
-              ? { ...t, pokemon: [...t.pokemon, pokemonId] }
+            !t.pokemon.some((b) => b.pokemonId === pokemonId)
+              ? { ...t, pokemon: [...t.pokemon, createBuild(pokemonId)] }
               : t
           ),
         })),
@@ -56,7 +58,34 @@ export const useTeamStore = create<TeamState>()(
               : t
           ),
         })),
+      updateBuild: (teamId, index, patch) =>
+        set((s) => ({
+          teams: s.teams.map((t) =>
+            t.id === teamId
+              ? {
+                  ...t,
+                  pokemon: t.pokemon.map((b, i) => (i === index ? { ...b, ...patch } : b)),
+                }
+              : t
+          ),
+        })),
     }),
-    { name: 'teams', storage: createJSONStorage(() => AsyncStorage) }
+    {
+      name: 'teams',
+      version: 2,
+      storage: createJSONStorage(() => AsyncStorage),
+      // Older saves hold plain ids or builds without the newest fields
+      migrate: (persisted) => {
+        const old = persisted as { teams?: { pokemon?: unknown[] }[] };
+        if (!old.teams) return persisted as TeamState;
+        const teams = old.teams.map((t) => ({
+          ...t,
+          pokemon: (t.pokemon ?? [])
+            .map(normalizeBuild)
+            .filter((b): b is PokemonBuild => b !== null),
+        }));
+        return { ...old, teams } as unknown as TeamState;
+      },
+    }
   )
 );
