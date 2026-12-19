@@ -62,4 +62,13 @@ export const styles = StyleSheet.create({
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   notFoundText: { color: colors.textSecondary, marginBottom: spacing.md },
   linkText: { color: colors.primary, fontWeight: '600' },
+
+    sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  sectionHeaderTitle: { color: colors.textPrimary, fontSize: fontSize.lg, fontWeight: '600' },
 });

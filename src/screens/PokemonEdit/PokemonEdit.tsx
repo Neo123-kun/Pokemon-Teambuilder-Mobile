@@ -3,6 +3,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AbilitySelector from '../../components/AbilitySelector/AbilitySelector';
+import BuildSummary from '../../components/BuildSummary/BuildSummary';
 import GenderSwitch from '../../components/GenderSwitch/GenderSwitch';
 import ItemCard from '../../components/ItemCard/ItemCard';
 import ItemPicker from '../../components/ItemPicker/ItemPicker';
@@ -15,6 +17,7 @@ import TypeBadge from '../../components/TypeBadge/TypeBadge';
 import { gendersForSpecies } from '../../data/genders';
 import { FORM_ITEMS, isFormAvailable } from '../../data/itemForms';
 import { getPokemon, getTransformations } from '../../data/pokemon';
+import { usePokemonDetail } from '../../hooks/usePokemonDetail';
 import { useTeamStore } from '../../store/teamStore';
 import { colors, typeColors } from '../../theme';
 import {
@@ -58,6 +61,19 @@ export default function PokemonEdit() {
       update({ gender: genders[0] });
     }
   }, [build?.gender, genders.join()]);
+
+  // Abilities of the form in use (a Mega has its own)
+  const { data: detail, isError: detailError } = usePokemonDetail(build ? effectiveId(build) : 0);
+  const abilities = detail?.abilities ?? [];
+
+  // Keep the ability valid: default to the first regular one when unset or no longer available
+  useEffect(() => {
+    if (!build || abilities.length === 0) return;
+    if (!build.ability || !abilities.some((a) => a.name === build.ability)) {
+      const fallback = abilities.find((a) => !a.hidden) ?? abilities[0];
+      update({ ability: fallback.name });
+    }
+  }, [build?.ability, abilities.map((a) => a.name).join()]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -104,6 +120,7 @@ export default function PokemonEdit() {
           <Text style={styles.headerTitle}>Edit Pokémon</Text>
         </View>
 
+        {/* Hero */}
         <View style={styles.hero}>
           <PokemonArt id={effectiveId(build)} variant="artwork" style={styles.heroArt} />
           <Text style={styles.heroName}>{name}</Text>
@@ -111,6 +128,24 @@ export default function PokemonEdit() {
             {entry?.types.map((t) => <TypeBadge key={t} type={t} />)}
           </View>
         </View>
+        
+        <BuildSummary build={build} />
+
+        {/* Gender */}
+        <Section title="Gender">
+          <GenderSwitch
+            value={build.gender ?? genders[0]}
+            canSwitch={genders.length > 1}
+            onChange={(g) => update({ gender: g })}
+          />
+          {genders.length === 1 && (
+            <Text style={[styles.hint, { marginTop: 8 }]}>
+              {genders[0] === 'genderless'
+                ? 'This Pokémon is genderless.'
+                : `This Pokémon is always ${genders[0]}.`}
+            </Text>
+          )}
+        </Section>
 
         {/* Item */}
         <Section title="Item">
@@ -207,6 +242,23 @@ export default function PokemonEdit() {
           )}
         </Section>
 
+        {/* Ability */}
+                {/* Ability */}
+        <Section title="Ability">
+          {abilities.length === 0 ? (
+            <Text style={styles.hint}>
+              {detailError ? 'Abilities need a connection.' : 'Loading abilities…'}
+            </Text>
+          ) : (
+            <AbilitySelector
+              abilities={abilities}
+              value={build.ability}
+              onChange={(a) => update({ ability: a })}
+            />
+          )}
+        </Section>
+
+        {/* Tera Type */}
         <Section title="Tera Type">
           <View style={styles.wrap}>
             {TERA_TYPES.map((t) => {
@@ -226,22 +278,6 @@ export default function PokemonEdit() {
               );
             })}
           </View>
-        </Section>
-
-        {/* Gender */}
-        <Section title="Gender">
-          <GenderSwitch
-            value={build.gender ?? genders[0]}
-            canSwitch={genders.length > 1}
-            onChange={(g) => update({ gender: g })}
-          />
-          {genders.length === 1 && (
-            <Text style={[styles.hint, { marginTop: 8 }]}>
-              {genders[0] === 'genderless'
-                ? 'This Pokémon is genderless.'
-                : `This Pokémon is always ${genders[0]}.`}
-            </Text>
-          )}
         </Section>
 
         <Section title="Nature">

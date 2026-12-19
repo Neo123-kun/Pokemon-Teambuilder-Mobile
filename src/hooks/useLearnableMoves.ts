@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryClient } from '../lib/queryClient';
-import { fetchLearnableMoves } from '../services/pokeapi';
+import { fetchPokemonDetail } from '../services/pokeapi';
 
 export function useLearnableMoves(pokemonId: number) {
   return useQuery(
     {
-      queryKey: ['learnable-moves', pokemonId],
-      queryFn: () => fetchLearnableMoves(pokemonId),
+      queryKey: ['pokemon-detail', pokemonId],
+      queryFn: () => fetchPokemonDetail(pokemonId),
+      select: (detail) => detail.moves,
       staleTime: Infinity,
       gcTime: Infinity,
     },

@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CoverageMatrix from '../../components/CoverageMatrix/CoverageMatrix';
 import PokemonPicker from '../../components/PokemonPicker/PokemonPicker';
-import PokemonSummaryCard from '../../components/PokemonSummaryCard/PokemonSummaryCard';
+import TeamMemberCard from '../../components/TeamMemberCard/TeamMemberCard';
 import { getPokemon } from '../../data/pokemon';
 import { spriteUrl } from '../../services/pokeapi';
 import { useTeamStore } from '../../store/teamStore';
@@ -16,6 +16,7 @@ import type { Member } from '../../utils/coverage';
 import { formatName } from '../../utils/format';
 import { styles } from './Team_design';
 
+
 export default function Team() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +24,7 @@ export default function Team() {
   const { renameTeam, addPokemon, removePokemon } = useTeamStore();
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [level, setLevel] = useState(50);
 
   const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -105,26 +107,28 @@ export default function Team() {
             )
           )}
         </View>
-        <Text style={styles.hint}>Tap a slot to add a Pokémon, or tap a Pokémon to edit it.</Text>
-
-        {/* Summary */}
-        <Text style={styles.sectionTitle}>Summary</Text>
-        {team.pokemon.length === 0 ? (
-          <Text style={styles.emptyText}>Add a Pokémon to see its summary.</Text>
-        ) : (
-          team.pokemon.map((build, i) => (
-            <PokemonSummaryCard
-              key={`${build.pokemonId}-${i}`}
-              pokemonId={effectiveId(build)}
-              name={nameOf(effectiveId(build))}
-              types={getPokemon(effectiveId(build))?.types}
-            />
-          ))
-        )}
+        <Text style={styles.hint}>Hint: Tap a slot to add a Pokémon, or tap a Pokémon to edit it.</Text>
 
         {/* Coverage */}
         <Text style={styles.sectionTitle}>Coverage</Text>
         <CoverageMatrix members={members} />
+
+        {/* Builds */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionHeaderTitle}>Summary</Text>
+        </View>
+        {team.pokemon.length === 0 ? (
+          <Text style={styles.emptyText}>Add a Pokémon to see its build.</Text>
+        ) : (
+          team.pokemon.map((build, i) => (
+            <TeamMemberCard
+              key={`${build.pokemonId}-${i}`}
+              build={build}
+              onPress={() => openEditor(i)}
+            />
+          ))
+        )}
+        
       </ScrollView>
 
       <PokemonPicker

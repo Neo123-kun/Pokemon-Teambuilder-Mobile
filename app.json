@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Pokemon-Teambuilder-Mobile",
-    "slug": "Pokemon-Teambuilder-Mobile",
+    "name": "Teambuilder-Mobile",
+    "slug": "Teambuilder-Mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pokemonteambuildermobile",
+    "scheme": "teambuildermobile",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.neokun12.TeambuilderMobile"
     },
     "web": {
       "output": "server",
@@ -38,6 +39,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0dfe40bf-acba-4890-80cd-fef1c6466868"
+      }
     }
   }
 }

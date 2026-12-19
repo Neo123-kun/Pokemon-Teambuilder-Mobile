@@ -25,8 +25,7 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     fontSize: fontSize.md,
   },
-  chipScroll: { flexGrow: 0, marginBottom: spacing.sm },
-  chipRow: { paddingHorizontal: spacing.md },
+  chipScroll: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.sm },  chipRow: { paddingHorizontal: spacing.md },
   chip: {
     paddingVertical: 6,
     paddingHorizontal: spacing.md,

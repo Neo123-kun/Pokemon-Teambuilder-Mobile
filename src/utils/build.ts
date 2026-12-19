@@ -11,6 +11,7 @@ export const STAT_LABELS: Record<StatKey, string> = {
 export const MAX_IV = 31;
 export const MAX_EV = 252;
 export const MAX_EV_TOTAL = 510;
+export const DEFAULT_LEVEL = 100;
 
 export type Gender = 'male' | 'female' | 'genderless';
 
@@ -24,6 +25,7 @@ export type PokemonBuild = {
   gender: Gender | null;
   ivs: Stats;
   evs: Stats;
+  ability: string | null;     // ability slug, e.g. "intimidate"
 };
 
 export const allStats = (v: number): Stats => ({
@@ -40,6 +42,7 @@ export const createBuild = (pokemonId: number): PokemonBuild => ({
   gender: null,
   ivs: allStats(MAX_IV),
   evs: allStats(0),
+  ability: null,
 });
 
 // Upgrades anything saved by an older version of the app (plain ids or builds missing new fields)

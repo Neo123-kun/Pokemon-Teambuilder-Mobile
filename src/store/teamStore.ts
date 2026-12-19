@@ -72,7 +72,7 @@ export const useTeamStore = create<TeamState>()(
     }),
     {
       name: 'teams',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
       // Older saves hold plain ids or builds without the newest fields
       migrate: (persisted) => {
